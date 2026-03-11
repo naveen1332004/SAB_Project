@@ -1,0 +1,495 @@
+# 🎬 Movie Reviews Application (MMMs)
+┌─────────────────────────────────┐
+│         START REQUEST           │
+│     getAllMovies(req, res)      │
+└───────────────┬─────────────────┘
+                │
+                ▼
+┌─────────────────────────────────┐
+│      Read all movies from       │
+│         data source             │
+│      movies = read()            │
+└───────────────┬─────────────────┘
+                │
+                ▼
+┌─────────────────────────────────┐
+│  Check query parameter          │
+│  show = req.query.includeHidden │
+│         === 'true'              │
+└───────────────┬─────────────────┘
+                │
+                ▼
+        ┌───────────────┐
+        │  show === true │
+        │       ?        │
+        └───────┬────────┘
+                │
+       ┌────────┴────────┐
+       │ NO              │ YES
+       ▼                 │
+┌──────────────────┐     │
+│ Create empty     │     │
+│ filtered = []    │     │
+└────────┬─────────┘     │
+         │               │
+         ▼               │
+┌──────────────────┐     │
+│ Loop through     │     │
+│ each movie (i)   │◄──┐ │
+└────────┬─────────┘   │ │
+         │             │ │
+         ▼             │ │
+   ┌───────────┐       │ │
+   │ i < length│       │ │
+   │     ?     │       │ │
+   └─────┬─────┘       │ │
+    YES  │    NO       │ │
+         │    ─────────┼─┼───┐
+         ▼             │ │   │
+  ┌─────────────┐      │ │   │
+  │ isHidden?   │      │ │   │
+  └──────┬──────┘      │ │   │
+    NO   │   YES       │ │   │
+         │    ─────────┘ │   │
+         ▼               │   │
+┌──────────────────┐     │   │
+│ filtered.push    │     │   │
+│   (movies[i])    │─────┘   │
+└──────────────────┘         │
+                             │
+       ┌─────────────────────┘
+       │
+       ▼
+┌─────────────────────────────────┐
+│  movies = filtered (if applied) │
+└───────────────┬─────────────────┘
+                │
+                ▼
+┌─────────────────────────────────┐
+│      Create result = []         │
+│      Loop through movies (j)    │
+│   (likely formatting/mapping)   │
+└───────────────┬─────────────────┘
+                │
+                ▼
+┌─────────────────────────────────┐
+│       Send response             │
+│       res.json(result)          │
+└───────────────┬─────────────────┘
+                │
+                ▼
+┌─────────────────────────────────┐
+│              END                │
+└─────────────────────────────────┘
+
+A full-stack movie review application where users can browse movies, add comments, react with emojis, and administrators can manage the movie catalog.
+
+## 📋 Table of Contents
+
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Installation](#installation)
+- [Running the Application](#running-the-application)
+- [API Endpoints](#api-endpoints)
+- [User Roles](#user-roles)
+- [Screenshots](#screenshots)
+
+## ✨ Features
+
+### User Features
+- 🔐 User registration and login
+- 🎥 Browse movie catalog
+- 🔍 Filter movies by genre and language
+- 🔎 Search movies by title
+- 👁️ View movie details
+- 💬 Add comments on movies
+- 😀 React to movies with emojis (❤️, 👍, 😂, 😢, 😮, 🔥, 👏, 😎)
+- 🚩 Report inappropriate movies
+- 🔑 Forgot username/password recovery
+
+### Admin Features
+- ➕ Add new movies
+- ✏️ Edit existing movies
+- 🗑️ Delete movies
+- 👁️ Hide/unhide movies
+- 📊 View movie reports
+- 🧹 Clear reports
+
+## 🛠️ Tech Stack
+
+### Backend
+- **Node.js** - Runtime environment
+- **Express.js** - Web framework
+- **JSON Files** - Data storage (no database required)
+- **Nodemon** - Development server
+
+### Frontend
+- **HTML5** - Structure
+- **CSS3** - Styling
+- **Vanilla JavaScript** - Interactivity
+
+## 📁 Project Structure
+
+```
+Movie_MMNS/
+├── backend/
+│   ├── controllers/
+│   │   ├── authController.js    # User authentication logic
+│   │   └── movieController.js   # Movie CRUD operations
+│   ├── database/
+│   │   ├── moviesData.json      # Movies data storage
+│   │   └── usersData.json       # Users data storage
+│   ├── routes/
+│   │   ├── authRoutes.js        # Authentication routes
+│   │   └── movieRoutes.js       # Movie API routes
+│   ├── index.js                 # Server entry point
+│   └── package.json             # Backend dependencies
+├── frontend/
+│   ├── index.html               # Login/Register page
+│   ├── movies.html              # Movies catalog page
+│   ├── script.js                # Movies page logic
+│   ├── auth.js                  # Authentication logic
+│   └── style.css                # Styling
+└── README.md                    # This file
+```
+
+## 🚀 Installation
+
+### Prerequisites
+- Node.js (v18 or higher)
+- npm (Node Package Manager)
+
+### Steps
+
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd Movie_MMNS
+   ```
+
+2. **Install backend dependencies**
+   ```bash
+   cd backend
+   npm install
+   ```
+
+3. **Verify database files exist**
+   ```bash
+   ls database/
+   # Should show: moviesData.json  usersData.json
+   ```
+
+   If not, create them:
+   ```bash
+   mkdir -p database
+   echo "[]" > database/moviesData.json
+   echo "[]" > database/usersData.json
+   ```
+
+## ▶️ Running the Application
+
+### Start the Backend Server
+
+```bash
+cd backend
+npm run dev
+```
+
+The server will start on `http://localhost:4000`
+
+### Access the Application
+
+Open your browser and navigate to:
+- **Login Page:** `http://localhost:4000/`
+- **Movies Page:** `http://localhost:4000/movies`
+
+### Troubleshooting
+
+If you get `EADDRINUSE` error (port already in use):
+
+```bash
+# Kill all Node processes
+pkill -f node
+
+# Or kill specific port
+fuser -k 4000/tcp
+
+# Then restart
+npm run dev
+```
+
+## 📡 API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Register new user |
+| POST | `/api/auth/login` | User login |
+| POST | `/api/auth/forgot-username` | Recover username |
+| POST | `/api/auth/forgot-password` | Reset password |
+| GET | `/api/auth/users` | Get all users (admin) |
+
+### Movies
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/movies` | Get all movies |
+| GET | `/api/movies/:id` | Get single movie |
+| POST | `/api/movies` | Add new movie (admin) |
+| PUT | `/api/movies/:id` | Update movie (admin) |
+| DELETE | `/api/movies/:id` | Delete movie (admin) |
+| PUT | `/api/movies/:id/toggle-hidden` | Hide/show movie (admin) |
+| GET | `/api/movies/genres` | Get genres list |
+| GET | `/api/movies/languages` | Get languages list |
+
+### Interactions
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/movies/:id/view` | Add view count |
+| POST | `/api/movies/:id/comment` | Add comment |
+| DELETE | `/api/movies/:id/comment/:commentId` | Delete comment |
+| POST | `/api/movies/:id/reaction` | Add emoji reaction |
+| POST | `/api/movies/:id/report` | Report movie |
+| GET | `/api/movies/:id/reports` | Get reports (admin) |
+| DELETE | `/api/movies/:id/reports` | Clear reports (admin) |
+
+## 👥 User Roles
+
+### Regular User
+- Browse and search movies
+- View movie details
+- Add comments and reactions
+- Report inappropriate content
+
+### Administrator
+- All user permissions
+- Add/edit/delete movies
+- Hide/unhide movies
+- View and manage reports
+
+## 🎨 Available Genres
+
+1. Drama
+2. Action
+3. Sci-Fi
+4. Horror
+5. Comedy
+6. Romance
+7. Documentary
+8. Thriller
+
+## 🌐 Available Languages
+
+1. English
+2. Tamil
+3. Hindi
+4. Telugu
+5. Malayalam
+6. Spanish
+7. French
+8. Korean
+9. Japanese
+
+## 📝 Sample API Requests
+
+### Register User
+```bash
+curl -X POST http://localhost:4000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","email":"test@example.com","password":"password123"}'
+```
+
+### Login
+```bash
+curl -X POST http://localhost:4000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username":"testuser","password":"password123"}'
+```
+
+### Get All Movies
+```bash
+curl http://localhost:4000/api/movies
+```
+
+### Get Movies by Genre
+```bash
+curl "http://localhost:4000/api/movies?genre=1"
+```
+
+## 🔧 Configuration
+
+### Change Port
+
+Edit `backend/index.js`:
+```javascript
+const PORT = 4000; // Change to desired port
+```
+
+### API URL (Frontend)
+
+If you change the port, update `frontend/script.js`:
+```javascript
+const API_URL = 'http://localhost:4000/api';
+```
+
+And `frontend/auth.js`:
+```javascript
+const API_URL = 'http://localhost:4000/api';
+```
+
+## 📄 License
+
+This project is for educational purposes.
+
+## 👨‍💻 Author
+
+Developed as part of the Movie Management System (MMMs) project.
+
+---
+
+**Happy Movie Reviewing! 🎬🍿**
+
+Code Explanation: Movie Controller Functions
+Let me break down this code step by step in simple terms.
+
+1. The find(id) Function
+What it does:
+
+Reads all movies from storage
+Loops through each movie
+Returns the movie list + index if found, or -1 if not found
+Think of it like: Looking through a numbered list to find a specific item and remembering its position.
+
+2. The getAllMovies(req, res) Function
+Step-by-step process:
+
+Step	Code	Purpose
+1	read()	Get all movies
+2	Check includeHidden	Should we show hidden movies?
+3	Filter loop	Remove hidden movies if needed
+
+Why Filter Hidden Movies?
+This is the main importance of this code:
+
+Users shouldn't see "hidden" movies by default (maybe unpublished, deleted, or restricted content)
+
+The ?includeHidden=true query parameter acts as a switch — likely for admin users who need to see everything.
+
+┌─────────────────┐
+│   Start find()  │
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│ Read all movies │
+│ from storage    │
+└────────┬────────┘
+         ▼
+┌─────────────────┐
+│ Set i = 0       │
+└────────┬────────┘
+         ▼
+    ┌────────────┐     No
+    │ i < length?├──────────┐
+    └─────┬──────┘          │
+          │ Yes             ▼
+          ▼          ┌──────────────┐
+    ┌────────────┐   │ Return       │
+    │ movies[i]  │   │ {movies, -1} │
+    │ .id === id?│   │ (NOT FOUND)  │
+    └─────┬──────┘   └──────────────┘
+     Yes  │  No
+     │    └──► i++ ──► (loop back)
+     ▼
+┌──────────────┐
+│ Return       │
+│ {movies, i}  │
+│ (FOUND)      │
+└──────────────┘
+
+2. getAllMovies(req, res) Function
+Purpose
+Returns all movies, optionally filtering out hidden ones.
+
+Flowchart
+┌──────────────────────┐
+│ Start getAllMovies() │
+└──────────┬───────────┘
+           ▼
+┌──────────────────────┐
+│ Read all movies      │
+│ from storage         │
+└──────────┬───────────┘
+           ▼
+┌──────────────────────┐
+│ Check query param:   │
+│ includeHidden='true'?│
+└──────────┬───────────┘
+           │
+     ┌─────┴─────┐
+     │           │
+  Yes│           │No
+     ▼           ▼
+┌─────────┐  ┌─────────────────┐
+│ Show    │  │ Filter out      │
+│ ALL     │  │ hidden movies   │
+│ movies  │  │                 │
+└────┬────┘  └────────┬────────┘
+     │                │
+     │    ┌───────────┘
+     │    ▼
+     │  ┌─────────────────────┐
+     │  │ Loop: for each movie│
+     │  └──────────┬──────────┘
+     │             ▼
+     │       ┌──────────┐  Yes
+     │       │isHidden? ├──────► Skip it
+     │       └────┬─────┘
+     │            │ No
+     │            ▼
+     │       ┌──────────┐
+     │       │Add to    │
+     │       │filtered[]│
+     │       └────┬─────┘
+     │            │
+     └────────────┤
+                  ▼
+         ┌────────────────┐
+         │ Prepare result │
+         │ (continues...) │
+         └────────────────┘
+
+Step 1: READ
+    └── Get all movies from file/database
+
+Step 2: CHECK PARAMETER
+    └── Is "?includeHidden=true" in URL?
+            │
+            ├── YES → Keep all movies
+            │
+            └── NO  → Go to Step 3
+
+Step 3: FILTER (only if includeHidden ≠ true)
+    └── Create empty array
+    └── Loop through movies:
+            │
+            ├── isHidden = true  → SKIP ❌
+            │
+            └── isHidden = false → ADD ✅
+
+Step 4: RESULT
+    └── Return filtered (or all) movies
+
+⚠️ Important "Gotcha"
+var show = req.query.includeHidden === 'true';  // String comparison!
+The value 'true' is a string, not a boolean. This matters because:
+
+?includeHidden=true → Works ✅
+?includeHidden=1 → Won't work ❌
+?includeHidden=yes → Won't work ❌
+
+
+GET /movies                      → Shows only visible movies
+GET /movies?includeHidden=true   → Shows ALL movies (admin view)
