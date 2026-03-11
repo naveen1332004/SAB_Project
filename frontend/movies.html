@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movies - Movie Reviews</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">
+            <h1>🎬 Movie Reviews</h1>
+        </div>
+        <div class="nav-links">
+            <a href="/movies" class="nav-link active">All Movies</a>
+            <a href="#" id="add-movie-link" class="nav-link">Add Movie</a>
+        </div>
+        <div class="nav-user">
+            <span id="user-info"></span>
+            <span id="admin-badge" class="admin-badge" style="display: none;">ADMIN</span>
+            <button id="logout-btn" class="btn btn-secondary btn-small">Logout</button>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Admin Controls (only visible to admins) -->
+        <div id="admin-controls" class="admin-controls" style="display: none;">
+            <label class="checkbox-label">
+                <input type="checkbox" id="show-hidden"> Show Hidden Movies
+            </label>
+        </div>
+
+        <!-- Movies List Section -->
+        <section id="movies-section" class="movies-section">
+            <div class="movies-header">
+                <h2>🎥 All Movies</h2>
+                <button id="refresh-btn" class="btn btn-secondary">🔄 Refresh</button>
+            </div>
+
+            <div id="loading" class="loading">Loading movies...</div>
+            <div id="error" class="error"></div>
+            <div id="movies-container" class="movies-grid"></div>
+        </section>
+
+        <!-- Add/Edit Movie Section (hidden by default) -->
+        <section id="add-movie-section" class="add-movie-section" style="display: none;">
+            <div class="section-header">
+                <h2 id="form-title">➕ Add New Movie</h2>
+                <button id="cancel-form-btn" class="btn btn-secondary btn-small">Cancel</button>
+            </div>
+            
+            <form id="movie-form">
+                <input type="hidden" id="edit-movie-id">
+                
+                <div class="form-group">
+                    <label for="title">Title *</label>
+                    <input type="text" id="title" placeholder="Enter movie title" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="description">Description *</label>
+                    <textarea id="description" placeholder="Enter movie description" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="genre">Genre</label>
+                        <select id="genre">
+                            <option value="1">Drama</option>
+                            <option value="2">Action</option>
+                            <option value="3">Sci-Fi</option>
+                            <option value="4">Comedy</option>
+                            <option value="5">Horror</option>
+                            <option value="6">Romance</option>
+                            <option value="7">Documentary</option>
+                            <option value="8">Thriller</option>
+                            <option value="9">Animation</option>
+                            <option value="10">Fantasy</option>
+                            <option value="11">Other (Custom)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="custom-genre-group" style="display: none;">
+                        <label for="custom-genre">Custom Genre</label>
+                        <input type="text" id="custom-genre" placeholder="Enter custom genre">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="language">Language</label>
+                        <select id="language">
+                            <option value="1">English</option>
+                            <option value="2">Tamil</option>
+                            <option value="3">Spanish</option>
+                            <option value="4">French</option>
+                            <option value="5">Hindi</option>
+                            <option value="6">Japanese</option>
+                            <option value="7">German</option>
+                            <option value="8">Chinese</option>
+                            <option value="9">Italian</option>
+                            <option value="10">Russian</option>
+                            <option value="11">Other (Custom)</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="custom-language-group" style="display: none;">
+                        <label for="custom-language">Custom Language</label>
+                        <input type="text" id="custom-language" placeholder="Enter custom language">
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="rating">Rating</label>
+                        <select id="rating">
+                            <option value="Not rated">Not Rated</option>
+                            <option value="1/5">1/5 ⭐</option>
+                            <option value="2/5">2/5 ⭐⭐</option>
+                            <option value="3/5">3/5 ⭐⭐⭐</option>
+                            <option value="4/5">4/5 ⭐⭐⭐⭐</option>
+                            <option value="5/5">5/5 ⭐⭐⭐⭐⭐</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="image">Image URL (optional)</label>
+                        <input type="url" id="image" placeholder="https://example.com/image.jpg">
+                    </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="btn btn-primary">Add Movie</button>
+            </form>
+        </section>
+    </div>
+
+    <!-- Movie Detail Modal -->
+    <div id="movie-modal" class="modal" style="display: none;">
+        <div class="modal-content modal-large">
+            <span class="close-modal">&times;</span>
+            <div id="movie-detail"></div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div id="report-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>🚩 Report Movie</h2>
+            <form id="report-form">
+                <input type="hidden" id="report-movie-id">
+                <div class="form-group">
+                    <label for="report-reason">Reason for reporting</label>
+                    <select id="report-reason">
+                        <option value="Inappropriate content">Inappropriate content</option>
+                        <option value="Spam">Spam</option>
+                        <option value="Wrong information">Wrong information</option>
+                        <option value="Copyright issue">Copyright issue</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="report-details">Additional details</label>
+                    <textarea id="report-details" placeholder="Provide more details..."></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">Submit Report</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Reports Modal (Admin) -->
+    <div id="reports-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>📋 Reports</h2>
+            <div id="reports-list"></div>
+            <button id="clear-reports-btn" class="btn btn-secondary">Clear All Reports</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
